@@ -23,10 +23,10 @@ JSON objects. They are reproduced byte-for-byte and never "normalized".
 - `transfer` → requires `origin` (must exist) and `destination` (auto-created); returns
   `{"origin":{...},"destination":{...}}`
 
-Two auxiliary endpoints sit **outside** the graded spec and return ordinary JSON:
+Two auxiliary endpoints sit **outside** the graded spec:
 
-- `GET /` — a discovery document listing the endpoints.
-- `GET /up` — the Laravel health check.
+- `GET /` — a JSON discovery document listing the endpoints.
+- `GET /up` — the Laravel health check (returns an HTML status page).
 
 ### The nine authoritative cases
 
