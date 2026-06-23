@@ -1,6 +1,5 @@
 includes:
     - vendor/larastan/larastan/extension.neon
-    - phpstan-baseline.neon
 
 parameters:
     level: 8
@@ -8,5 +7,4 @@ parameters:
         - app
         - routes
         - tests
-    # Our hand-written code must pass clean. The baseline only suppresses pre-existing
-    # framework-scaffold noise captured at SPEC-00; never add new domain code to it.
+    # Our hand-written code passes clean at level 8 — no baseline, no suppressions.
