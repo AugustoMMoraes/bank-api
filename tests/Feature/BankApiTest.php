@@ -73,13 +73,13 @@ final class BankApiTest extends TestCase
         $this->assertSame('30', $second->getContent());   // unchanged after repeated reads
     }
 
-    public function test_withdraw_with_insufficient_funds_returns_422(): void
+    public function test_withdraw_with_insufficient_funds_returns_402(): void
     {
         $this->post('/reset');
         $this->postJson('/event', ['type' => 'deposit', 'destination' => '100', 'amount' => 5]);
 
         $this->postJson('/event', ['type' => 'withdraw', 'origin' => '100', 'amount' => 10])
-            ->assertStatus(422)
+            ->assertStatus(402)
             ->assertExactJson(['error' => 'insufficient funds']);
 
         // state must be intact after the rejected withdraw

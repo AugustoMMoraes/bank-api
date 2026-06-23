@@ -149,7 +149,7 @@ re-mutates) and asserts status + body for all nine rows; it exits non-zero on an
   | Situation | Code | Body |
   |---|---|---|
   | Account not found (balance / withdraw / transfer origin) | `404` | bare `0` (spec-defined) |
-  | Insufficient funds | `422` | `{"error":"insufficient funds"}` |
+  | Insufficient funds | `402` | `{"error":"insufficient funds"}` |
   | Non-positive amount reaching the domain | `422` | `{"error":"invalid amount"}` |
   | Transfer to same account reaching the domain (`origin === destination`) | `422` | `{"error":"self transfer"}` |
   | Malformed input (bad/unknown `type`, `amount` not int ≥ 1, missing field, self-transfer at the edge) | `422` | Laravel validation envelope |
@@ -186,8 +186,6 @@ re-mutates) and asserts status + body for all nine rows; it exits non-zero on an
 
 ## Open questions for the reviewer
 
-- **Insufficient funds → `422`** (`{"error":"insufficient funds"}`) — the spec does not define a code;
-  `422 Unprocessable Entity` is the chosen mapping.
 - **Negative / zero amounts** are rejected at validation (`amount` must be an integer ≥ 1), and again
   in the domain (`InvalidAmountException`).
 - **Numeric vs string ids** — account `id` is treated as a **string** throughout (e.g. `"100"`), per

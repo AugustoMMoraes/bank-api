@@ -36,7 +36,7 @@ final class Bank
     public function withdraw(string $origin, int $amount): Account
     {
         $account = $this->mustFind($origin);       // 404 if missing
-        $account->debit($amount);                  // 422 if insufficient; balance untouched on throw
+        $account->debit($amount);                  // 402 if insufficient; balance untouched on throw
         $this->accounts->save($account);
 
         return $account;

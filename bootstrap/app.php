@@ -37,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->render(
-            fn (InsufficientFundsException $e) => response()->json(['error' => 'insufficient funds'], 422)
+            fn (InsufficientFundsException $e) => response()->json(['error' => 'insufficient funds'], 402)
         );
 
         $exceptions->render(
