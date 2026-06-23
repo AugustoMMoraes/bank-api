@@ -29,6 +29,7 @@ Thumbs.db
 # Build-planning docs kept local to this clone (not part of the shipped app).
 /specs
 CLAUDE.md
+REBUILD_SPEC.md
 
 **/caddy
 frankenphp
