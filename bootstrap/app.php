@@ -1,5 +1,8 @@
 <?php
 
+use App\Domain\Exceptions\AccountNotFoundException;
+use App\Domain\Exceptions\InsufficientFundsException;
+use App\Domain\Exceptions\InvalidAmountException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,5 +19,19 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Pure JSON API mounted at root: always render errors as JSON
+        // (e.g. validation failures → 422) rather than redirecting back.
+        $exceptions->shouldRenderJsonWhen(fn () => true);
+
+        $exceptions->render(
+            fn (AccountNotFoundException $e) => response('0', 404)               // spec: 404 0
+        );
+
+        $exceptions->render(
+            fn (InsufficientFundsException $e) => response()->json(['error' => 'insufficient funds'], 422)
+        );
+
+        $exceptions->render(
+            fn (InvalidAmountException $e) => response()->json(['error' => 'invalid amount'], 422)
+        );
     })->create();
