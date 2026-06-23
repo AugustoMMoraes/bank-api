@@ -3,9 +3,11 @@
 use App\Domain\Exceptions\AccountNotFoundException;
 use App\Domain\Exceptions\InsufficientFundsException;
 use App\Domain\Exceptions\InvalidAmountException;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,7 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // SEC-5: throttle the api group (limiter defined in AppServiceProvider::boot()).
+        $middleware->api(prepend: [
+            ThrottleRequests::class.':api',
+        ]);
+
+        // SEC-6: additive security headers on every response.
+        $middleware->append(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Pure JSON API mounted at root: always render errors as JSON
