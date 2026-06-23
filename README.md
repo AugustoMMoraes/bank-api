@@ -44,11 +44,6 @@ These are the acceptance test; response shapes match **byte-for-byte**.
 | 8 | `{"type":"transfer","origin":"100","amount":15,"destination":"300"}` | `201 {"origin":{"id":"100","balance":0},"destination":{"id":"300","balance":15}}` |
 | 9 | `{"type":"transfer","origin":"200","amount":15,"destination":"300"}` | `404 0` |
 
-Behavioral notes baked into the table:
-
-- Account `id` is a **string**; `balance` and `amount` are **integers**.
-- `deposit` auto-creates the destination.
-- `withdraw` / `transfer` on a **non-existent origin** → `404 0`, with **no mutation**.
 
 ## Requirements
 
@@ -116,21 +111,6 @@ re-mutates) and asserts status + body for all nine rows; it exits non-zero on an
 
 ## Architecture & design decisions
 
-```
-app/
-├── Domain/                      ← PURE PHP. Zero Illuminate\* imports. Zero HTTP status codes.
-│   ├── Account.php              entity: id, balance, credit(), debit(), positive-amount invariant
-│   ├── Bank.php                 domain service: deposit/withdraw/transfer/balanceOf/reset
-│   ├── Repositories/
-│   │   └── AccountRepository.php   INTERFACE (find/save/reset) — the persistence seam
-│   └── Exceptions/              AccountNotFound / InsufficientFunds / InvalidAmount
-├── Infrastructure/
-│   └── Persistence/
-│       └── InMemoryAccountRepository.php   implements AccountRepository (the state holder)
-├── Http/                        Controllers (thin) + Requests (validation) + Middleware (security)
-└── Providers/AppServiceProvider.php   binds AccountRepository → InMemoryAccountRepository (singleton)
-```
-
 - **Domain ⊥ HTTP.** Everything under `app/Domain/**` is framework-free pure PHP: zero `Illuminate\*`
   imports, zero HTTP status codes. The domain unit tests extend plain `PHPUnit\Framework\TestCase`
   with **no app boot**, which proves the decoupling mechanically. HTTP shaping lives only in
@@ -171,7 +151,8 @@ app/
   | Account not found (balance / withdraw / transfer origin) | `404` | bare `0` (spec-defined) |
   | Insufficient funds | `422` | `{"error":"insufficient funds"}` |
   | Non-positive amount reaching the domain | `422` | `{"error":"invalid amount"}` |
-  | Malformed input (bad/unknown `type`, `amount` not int ≥ 1, missing field) | `422` | Laravel validation envelope |
+  | Transfer to same account reaching the domain (`origin === destination`) | `422` | `{"error":"self transfer"}` |
+  | Malformed input (bad/unknown `type`, `amount` not int ≥ 1, missing field, self-transfer at the edge) | `422` | Laravel validation envelope |
 
 ## Security
 
@@ -207,7 +188,6 @@ app/
 
 - **Insufficient funds → `422`** (`{"error":"insufficient funds"}`) — the spec does not define a code;
   `422 Unprocessable Entity` is the chosen mapping.
-- **Transfer-to-self** is treated as a net-zero no-op (credit then debit the same account).
 - **Negative / zero amounts** are rejected at validation (`amount` must be an integer ≥ 1), and again
   in the domain (`InvalidAmountException`).
 - **Numeric vs string ids** — account `id` is treated as a **string** throughout (e.g. `"100"`), per

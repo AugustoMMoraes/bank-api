@@ -8,6 +8,7 @@ use App\Domain\Bank;
 use App\Domain\Exceptions\AccountNotFoundException;
 use App\Domain\Exceptions\InsufficientFundsException;
 use App\Domain\Exceptions\InvalidAmountException;
+use App\Domain\Exceptions\SelfTransferException;
 use App\Infrastructure\Persistence\InMemoryAccountRepository;
 use PHPUnit\Framework\TestCase;
 
@@ -101,6 +102,19 @@ final class BankTest extends TestCase
             $this->assertSame(5, $bank->balanceOf('100'));   // origin unchanged
             $this->expectException(AccountNotFoundException::class);
             $bank->balanceOf('300');                          // destination not created
+        }
+    }
+
+    public function test_transfer_to_same_account_throws_and_mutates_nothing(): void
+    {
+        $bank = $this->makeBank();
+        $bank->deposit('100', 10);
+
+        try {
+            $bank->transfer('100', '100', 5);
+            $this->fail('expected SelfTransferException');
+        } catch (SelfTransferException) {
+            $this->assertSame(10, $bank->balanceOf('100'));   // balance untouched
         }
     }
 

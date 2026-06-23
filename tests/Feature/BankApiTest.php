@@ -109,4 +109,28 @@ final class BankApiTest extends TestCase
             ->assertStatus(422)
             ->assertExactJson(['error' => 'invalid amount']);
     }
+
+    public function test_self_transfer_is_rejected_at_the_edge_422(): void
+    {
+        $this->post('/reset');
+        $this->postJson('/event', ['type' => 'deposit', 'destination' => '100', 'amount' => 10]);
+
+        $this->postJson('/event', ['type' => 'transfer', 'origin' => '100', 'destination' => '100', 'amount' => 5])
+            ->assertStatus(422);
+
+        // state must be intact after the rejected transfer
+        $r = $this->getJson('/balance?account_id=100');
+        $this->assertSame('10', $r->getContent());
+    }
+
+    public function test_self_transfer_from_domain_is_mapped_to_422(): void
+    {
+        Route::post('/_test/raw-self-transfer', fn (Bank $bank) => response()->json(
+            $bank->transfer('100', '100', 5)
+        ));
+
+        $this->postJson('/_test/raw-self-transfer')
+            ->assertStatus(422)
+            ->assertExactJson(['error' => 'self transfer']);
+    }
 }

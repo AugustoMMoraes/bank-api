@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain;
 
 use App\Domain\Exceptions\AccountNotFoundException;
+use App\Domain\Exceptions\SelfTransferException;
 use App\Domain\Repositories\AccountRepository;
 
 final class Bank
@@ -44,6 +45,10 @@ final class Bank
     /** @return array{origin: Account, destination: Account} */
     public function transfer(string $origin, string $destination, int $amount): array
     {
+        if ($origin === $destination) {
+            throw new SelfTransferException($origin);   // structural: reject before any mutation (BANK-3)
+        }
+
         $from = $this->mustFind($origin);          // 404 if missing — BEFORE any mutation
         $from->debit($amount);                     // funds checked first; throw leaves state intact
         $to = $this->accounts->find($destination) ?? new Account($destination);

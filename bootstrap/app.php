@@ -3,6 +3,7 @@
 use App\Domain\Exceptions\AccountNotFoundException;
 use App\Domain\Exceptions\InsufficientFundsException;
 use App\Domain\Exceptions\InvalidAmountException;
+use App\Domain\Exceptions\SelfTransferException;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -41,5 +42,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(
             fn (InvalidAmountException $e) => response()->json(['error' => 'invalid amount'], 422)
+        );
+
+        $exceptions->render(
+            fn (SelfTransferException $e) => response()->json(['error' => 'self transfer'], 422)
         );
     })->create();
