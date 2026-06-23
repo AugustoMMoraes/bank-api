@@ -97,6 +97,10 @@ final class BankApiTest extends TestCase
             ->assertStatus(422);                                   // missing destination
         $this->postJson('/event', ['type' => 'deposit', 'destination' => '100', 'amount' => 0])
             ->assertStatus(422);                                   // amount not >= 1
+        $this->postJson('/event', ['type' => 'deposit', 'destination' => '100', 'amount' => -5])
+            ->assertStatus(422);                                   // negative amount (BANK-2)
+        $this->postJson('/event', ['type' => 'deposit', 'destination' => '100', 'amount' => 10.5])
+            ->assertStatus(422);                                   // non-integer amount (BANK-2)
     }
 
     public function test_invalid_amount_from_domain_is_mapped_to_422(): void
