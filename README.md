@@ -184,9 +184,3 @@ re-mutates) and asserts status + body for all nine rows; it exits non-zero on an
   scale out as-is. Scaling would externalize the store (DB transaction with `SELECT … FOR UPDATE`, or
   atomic Redis ops) behind the same repository interface.
 
-## Open questions for the reviewer
-
-- **Negative / zero amounts** are rejected at validation (`amount` must be an integer ≥ 1), and again
-  in the domain (`InvalidAmountException`).
-- **Numeric vs string ids** — account `id` is treated as a **string** throughout (e.g. `"100"`), per
-  the contract.
